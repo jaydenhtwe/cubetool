@@ -1870,7 +1870,7 @@ function tmNewScramble() {
   tmRenderPreview();
 }
 function tmRenderPreview() {
-  const cube = makeSolvedCube(activeSchemeKey).apply(tm.scramble);
+  const cube = makeSolvedCube("wca").apply(tm.scramble); // WCA orientation: white on top, green in front, whatever the workbench scheme is
   const cell = (idx) => {
     const st = getStickerStyle(cube.s[idx]);
     return `<div style="background:${st ? st.bg : "#1e293b"}" class="aspect-square rounded-[2px]"></div>`;
