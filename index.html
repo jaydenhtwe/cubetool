@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cubetool — Interactive 3×3 Cube & Algorithm Lookup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header & Navigation -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+            <path d="M3 7l9 5 9-5M12 12v10" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white font-mono">cubetool</h1>
+            <span id="verify-badge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Verifying...</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">3×3 Sticker Model · Validation · F2L / OLL / PLL Lookup</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button data-tab="workbench" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white transition">Workbench</button>
+        <button data-tab="timer" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">Timer</button>
+        <button data-tab="browser" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">Algorithms (116)</button>
+        <button data-tab="cli" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/80 transition">CLI &amp; Tests</button>
+      </nav>
+
+      <!-- Color Scheme Selector -->
+      <div class="flex items-center gap-2">
+        <label for="scheme-select" class="text-xs text-slate-400 hidden md:inline">Scheme:</label>
+        <select id="scheme-select" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+          <option value="cfop" selected>Yellow Top (CFOP)</option>
+          <option value="wca">White Top (WRGYOB)</option>
+          <option value="letters">Face Letters (URFDLB)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1">
+
+    <!-- ==================== TAB 1: WORKBENCH ==================== -->
+    <section id="tab-workbench" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left Column: Interactive Cube + Controls -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Interactive 3D Cube & 2D Net Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+
+            <!-- 3D Orbitable Cube -->
+            <div class="md:col-span-5 flex flex-col gap-2">
+              <div id="cube-scene" class="cube-scene w-full h-[22rem] pb-14 flex items-center justify-center cursor-grab active:cursor-grabbing bg-slate-950/70 border border-slate-800 rounded-xl relative overflow-hidden">
+                <div id="cube-3d" class="cube-3d">
+                  <div class="cube-face-3d face-F" data-face3d="F"></div>
+                  <div class="cube-face-3d face-B" data-face3d="B"></div>
+                  <div class="cube-face-3d face-R" data-face3d="R"></div>
+                  <div class="cube-face-3d face-L" data-face3d="L"></div>
+                  <div class="cube-face-3d face-U" data-face3d="U"></div>
+                  <div class="cube-face-3d face-D" data-face3d="D"></div>
+                </div>
+                <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+                  <span id="cube-scene-hint" class="text-[11px] text-slate-500 bg-slate-900/80 px-2 py-0.5 rounded-md border border-slate-800">Drag: rotate · Shift+drag: turn layer · Click: paint</span>
+                  <div class="flex items-center gap-1.5 pointer-events-auto">
+                    <button id="btn-toggle-labels" class="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Letters: On</button>
+                    <button id="btn-reset-view" class="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Reset View</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2D URFDLB Net & Paint/Piece Tools -->
+            <div class="md:col-span-7 flex flex-col items-center">
+              <div id="net-container" class="grid grid-cols-4 gap-2 w-full max-w-[340px] mx-auto select-none">
+                <div></div>
+                <div id="net-face-U"></div>
+                <div></div>
+                <div></div>
+
+                <div id="net-face-L"></div>
+                <div id="net-face-F"></div>
+                <div id="net-face-R"></div>
+                <div id="net-face-B"></div>
+
+                <div></div>
+                <div id="net-face-D"></div>
+                <div></div>
+                <div></div>
+              </div>
+
+              <!-- Paint Palette & Piece Tools -->
+              <div class="mt-4 w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <span class="text-xs text-slate-400 font-medium">Brush:</span>
+                  <div id="palette-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+                  <div class="h-5 w-px bg-slate-800 mx-0.5 hidden sm:block"></div>
+                  <span class="text-xs text-slate-400 font-medium">Piece:</span>
+                  <div id="piece-tool-buttons" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+                <div id="tool-hint" class="hidden text-[11px] text-sky-300 text-center bg-sky-500/10 border border-sky-500/20 rounded-lg px-2.5 py-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick State Presets -->
+          <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap gap-2">
+            <button data-preset="solved" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Solved</button>
+            <button data-preset="blank" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Blank (Centers Only)</button>
+            <button data-preset="ll-only" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Last Layer Only</button>
+            <button data-preset="scramble" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/30 transition">Scramble (25)</button>
+            <button data-preset="demo1" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/30 transition">Demo 1 (U' + T-Perm)</button>
+            <button data-preset="demo2" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600/20 hover:bg-amber-600/35 text-amber-300 border border-amber-500/30 transition">Demo 2 (Partial Sune)</button>
+            <button data-preset="demo-f2l" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 transition">Partial F2L Demo</button>
+          </div>
+        </div>
+
+        <!-- Move Controls & Algorithm Runner -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-200">Move Controls &amp; Algorithm Runner</h2>
+            <div class="flex items-center gap-2">
+              <button id="btn-toggle-extra-moves" class="text-xs text-sky-400 hover:text-sky-300 font-medium">
+                Show Wide / Slice / Rotations
+              </button>
+              <button id="btn-undo" class="undo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 transition" disabled>
+                Undo
+              </button>
+            </div>
+          </div>
+
+          <!-- Algorithm Input Bar -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="alg-input" type="text" placeholder="Enter moves, e.g. R U R' U R U2 R'" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            <div class="flex gap-1.5">
+              <button id="btn-apply-alg" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">Apply</button>
+              <button id="btn-apply-inv" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Apply inverse to set up the case">Inverse</button>
+              <button id="btn-animate-alg" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">Animate</button>
+            </div>
+          </div>
+          <div id="alg-error" class="hidden text-xs text-rose-400 font-mono"></div>
+
+          <!-- Animation Progress Bar -->
+          <div id="anim-bar" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 overflow-x-auto">
+              <span class="text-xs text-emerald-400 font-semibold shrink-0">Playing:</span>
+              <div id="anim-tokens" class="flex items-center gap-1 font-mono text-xs"></div>
+            </div>
+            <button id="btn-stop-anim" class="px-2.5 py-1 rounded-lg text-xs bg-rose-600/20 text-rose-300 border border-rose-500/30 hover:bg-rose-600/30 shrink-0">Stop</button>
+          </div>
+
+          <!-- Face Turns Pad -->
+          <div id="moves-basic" class="grid grid-cols-6 sm:grid-cols-9 gap-1.5"></div>
+
+          <!-- Extra Moves Pad (Wide, Slice, Rotations) -->
+          <div id="moves-extra" class="hidden pt-3 border-t border-slate-800 grid grid-cols-6 sm:grid-cols-9 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Validation, Lookup Matches, Raw CLI Output -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- Validation & Stage Status -->
+        <div id="status-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <h2 id="status-title" class="text-sm font-semibold text-white">Cube Valid &amp; Solved</h2>
+            </div>
+            <span id="stage-badge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+              Stage: PLL
+            </span>
+          </div>
+          <div id="validation-errors" class="hidden space-y-1.5 mt-2"></div>
+          <p id="status-subtitle" class="text-xs text-slate-400"></p>
+        </div>
+
+        <!-- Matching Cases -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold text-slate-200">Lookup Results <span class="text-slate-500 font-mono text-xs">(identify)</span></h2>
+            <div class="flex items-center gap-2">
+              <button id="btn-undo-results" class="undo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 transition" disabled title="Undo the last paint, twist, or move">
+                Undo
+              </button>
+              <div id="stage-override-bar" class="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px] font-mono">
+                <button data-stage="AUTO" class="stage-override-btn px-2 py-0.5 rounded-md bg-sky-600 text-white font-semibold transition">Auto</button>
+                <button data-stage="F2L" class="stage-override-btn px-2 py-0.5 rounded-md text-slate-400 hover:text-slate-200 transition">F2L</button>
+                <button data-stage="OLL" class="stage-override-btn px-2 py-0.5 rounded-md text-slate-400 hover:text-slate-200 transition">OLL</button>
+                <button data-stage="PLL" class="stage-override-btn px-2 py-0.5 rounded-md text-slate-400 hover:text-slate-200 transition">PLL</button>
+              </div>
+              <span id="match-count" class="text-xs text-slate-400">0 matches</span>
+            </div>
+          </div>
+          <div id="matches-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Live Python report(cube) & ASCII Net -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live <span class="font-mono text-sky-400 normal-case">print(cube) &amp; report(cube)</span></h2>
+            <button id="btn-copy-report" class="text-xs px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Copy</button>
+          </div>
+          <pre id="live-report-output" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-300 overflow-x-auto leading-relaxed whitespace-pre"></pre>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB: TIMER ==================== -->
+    <section id="tab-timer" class="tab-panel hidden max-w-4xl w-full mx-auto space-y-5">
+
+      <!-- Scramble -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0 flex-1 basis-72">
+            <div class="flex items-center gap-2 mb-2">
+              <h2 class="text-sm font-semibold text-slate-200">Scramble</h2>
+              <span class="text-[11px] text-slate-500 font-mono">3×3 · 20 moves</span>
+            </div>
+            <p id="tm-scramble" class="font-mono text-lg sm:text-xl text-slate-100 leading-relaxed break-words select-text"></p>
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <button id="tm-new-scramble" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">New scramble</button>
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="tm-inspection" type="checkbox" class="accent-sky-500 w-3.5 h-3.5" checked>
+                15 s inspection
+              </label>
+            </div>
+          </div>
+          <div id="tm-preview" class="w-44 shrink-0 mx-auto sm:mx-0" title="Cube after the scramble (current color scheme)"></div>
+        </div>
+      </div>
+
+      <!-- Timer pad -->
+      <div id="tm-pad" class="select-none cursor-pointer bg-slate-900 border border-slate-800 rounded-2xl py-12 sm:py-16 px-4 text-center shadow-xl transition-colors" style="touch-action:none">
+        <div class="flex items-baseline justify-center gap-3 sm:gap-4">
+          <div id="tm-display" class="font-mono font-semibold tabular-nums text-7xl sm:text-8xl text-slate-100 leading-none">0.00</div>
+          <span id="tm-delta" class="font-mono tabular-nums text-xl sm:text-2xl"></span>
+        </div>
+        <div id="tm-status" class="mt-5 text-xs text-slate-500 min-h-[1rem]"></div>
+      </div>
+
+      <!-- Stats + times -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <h2 class="text-sm font-semibold text-slate-200 mb-3">Session</h2>
+          <dl id="tm-stats" class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs font-mono"></dl>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold text-slate-200">Times <span id="tm-count" class="text-slate-500 font-mono text-xs"></span></h2>
+            <div class="flex items-center gap-1.5">
+              <button id="tm-last-plus2" class="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 transition" title="Toggle +2 on the last solve">+2</button>
+              <button id="tm-last-dnf" class="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 transition" title="Toggle DNF on the last solve">DNF</button>
+              <button id="tm-last-del" class="px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 transition" title="Delete the last solve">Delete</button>
+              <button id="tm-clear" class="px-2 py-1 rounded-md text-[11px] font-medium bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 disabled:opacity-40 transition">Clear</button>
+            </div>
+          </div>
+          <ol id="tm-list" class="max-h-72 overflow-y-auto pr-1 space-y-1 text-xs font-mono"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ALGORITHM BROWSER ==================== -->
+    <section id="tab-browser" class="tab-panel hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white">All (116)</button>
+          <button data-filter="F2L" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">F2L (38)</button>
+          <button data-filter="OLL" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">OLL (57)</button>
+          <button data-filter="PLL" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">PLL (21)</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 flex-1 justify-end">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="browser-random-auf" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-sky-500">
+            Random AUF on Load
+          </label>
+          <input id="browser-search" type="text" placeholder="Search cases or algs..." class="w-full sm:w-64 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+
+      <div id="browser-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CLI OUTPUT & TEST SUITE ==================== -->
+    <section id="tab-cli" class="tab-panel hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">Python CLI Output &amp; End-to-End Test Suite</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Runs the exact logic of <code class="text-sky-400">lookup.py</code> and <code class="text-sky-400">test_e2e.py</code> live in your browser.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-run-lookup-cli" class="px-4 py-2 rounded-xl text-xs font-semibold font-mono bg-sky-600 hover:bg-sky-500 text-white transition shadow-lg shadow-sky-600/20">
+              $ python lookup.py
+            </button>
+            <button id="btn-run-e2e" class="px-4 py-2 rounded-xl text-xs font-semibold font-mono bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/20">
+              $ python test_e2e.py
+            </button>
+            <button id="btn-run-partial-f2l" class="px-4 py-2 rounded-xl text-xs font-semibold font-mono bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-lg shadow-indigo-600/20">
+              Run Partial F2L Tests
+            </button>
+            <button id="btn-clear-cli" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-2 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+            <span class="text-xs font-mono text-slate-400 ml-2">cubetool — terminal</span>
+          </div>
+          <pre id="cli-terminal" class="p-4 text-xs sm:text-[13px] font-mono text-slate-200 leading-relaxed overflow-x-auto min-h-[360px] max-h-[620px] overflow-y-auto whitespace-pre"></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

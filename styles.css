@@ -1,0 +1,90 @@
+body {
+  background-color: #020617;
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* 3D Cube Scene */
+.cube-scene {
+  perspective: 720px;
+  user-select: none;
+  touch-action: none;
+}
+.cube-3d {
+  width: 156px;
+  height: 156px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.06s linear;
+}
+.cube-3d.smooth-reset {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cube-face-3d {
+  position: absolute;
+  width: 156px;
+  height: 156px;
+  background: #0b0f19;
+  border-radius: 10px;
+  padding: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  box-shadow: inset 0 0 0 2px #0f172a;
+  backface-visibility: hidden;
+}
+.cube-sticker-3d {
+  border-radius: 5px;
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.28), inset 0 -2px 3px rgba(0,0,0,0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform 0.08s ease, box-shadow 0.1s ease;
+}
+.cube-sticker-3d.paintable:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 2px #38bdf8, inset 0 1px 2px rgba(255,255,255,0.28);
+  z-index: 3;
+}
+.face-F { transform: translateZ(78px); }
+.face-B { transform: rotateY(180deg) translateZ(78px); }
+.face-R { transform: rotateY(90deg) translateZ(78px); }
+.face-L { transform: rotateY(-90deg) translateZ(78px); }
+.face-U { transform: rotateX(90deg) translateZ(78px); }
+.face-D { transform: rotateX(-90deg) translateZ(78px); }
+
+/* 2D Net Sticker */
+.net-sticker {
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.1s ease;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.25), inset 0 -1px 2px rgba(0,0,0,0.3);
+  user-select: none;
+}
+.net-sticker:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px #38bdf8;
+  z-index: 2;
+}
+.cubie-hover-highlight {
+  box-shadow: 0 0 0 2.5px #38bdf8, 0 0 10px rgba(56, 189, 248, 0.65) !important;
+  transform: scale(1.07);
+  z-index: 5;
+}
+.net-sticker-unknown {
+  background-color: #1e293b;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(148, 163, 184, 0.12),
+    rgba(148, 163, 184, 0.12) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  border: 1px dashed #475569;
+}
